@@ -1,14 +1,15 @@
  <?php
 
-
 require_once __DIR__ . "/init.php";
 
-// NOVO: se já está logado, vai direto para a área certa
+// Já logado: vai direto para a área certa
 if (isset($_SESSION['usuario_id'], $_SESSION['tipo'])) {
     header('Location: ' . ($_SESSION['tipo'] === 'admin' ? '/Admin/index.php' : '/index.php'));
     exit;
 }
 
+$adminEmail = 'admin0@electro.com';
+$adminSenha = 'admin123';
 $erro = '';
 
 //Recebe o que foi inserido no formulário
@@ -16,6 +17,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $emailInserido = trim($_POST['email'] ?? '');
     $senhaInserida = $_POST['senha'] ?? '';
 
+    // CAMINHO 1: admin fixo do código -> área de admin
+    if (hash_equals($adminEmail, $emailInserido) && hash_equals($adminSenha, $senhaInserida)) {
+        session_regenerate_id(true);
+
+        $_SESSION['usuario_id'] = 0;
+        $_SESSION['nome']       = 'Administrador';
+        $_SESSION['tipo']       = 'admin';
+
+        header('Location: /Admin/index.php');
+        exit;
+    }
+
+    // CAMINHO 2: usuários do banco (comparação com a tabela usuarios)
     $usuario = read($pdo, 'usuarios', 'email = ?', [$emailInserido]);
 
     
@@ -25,7 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         // NOVO: troca o ID da sessão ANTES de guardar dados nela
         session_regenerate_id(true);
 
-        // Tipo definido SÓ pela existência do id em "administrador"
+        // Se o id também estiver em "administrador", é admin; senão, usuário comum
         $adm  = read($pdo, 'administrador', 'idUsuario = ?', [$usuario['id']]);
         $tipo = $adm ? 'admin' : 'usuario';
 
@@ -34,11 +48,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['nome']       = $usuario['nome'];
         $_SESSION['tipo']       = $tipo;
 
+        // admin -> /Admin/index.php | usuário comum -> /index.php (área de clientes)
         header('Location: ' . ($tipo === 'admin' ? '/Admin/index.php' : '/index.php'));
         exit;
     }
 
-    // Mensagem de erro exibida quando e-mail ou senha não conferem
+    // Nenhum dos caminhos bateu
     $erro = "Tente novamente, E-mail ou Senha incorretos.";
 }
 
