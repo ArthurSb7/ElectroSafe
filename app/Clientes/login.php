@@ -1,6 +1,13 @@
  <?php
 
+
 require_once __DIR__ . "/init.php";
+
+// NOVO: se já está logado, vai direto para a área certa
+if (isset($_SESSION['usuario_id'], $_SESSION['tipo'])) {
+    header('Location: ' . ($_SESSION['tipo'] === 'admin' ? '/Admin/index.php' : '/index.php'));
+    exit;
+}
 
 $erro = '';
 
@@ -15,15 +22,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Compara com o banco de dados o que foi digitado
     if ($usuario && password_verify($senhaInserida, $usuario['senha'])) {
 
-        $adm = read($pdo, 'administrador', 'idUsuario = ?', [$usuario['id']]);
+        // NOVO: troca o ID da sessão ANTES de guardar dados nela
+        session_regenerate_id(true);
 
-        //Verifica se o usuário esta cadastrado na tabela administrador
-        if($adm){
-            header('Location: /Admin/index.php');
-            exit;
-        }
-        $_SESSION['usuario_id'] = $usuario['id'];
-        header('Location: index.php');
+        // Tipo definido SÓ pela existência do id em "administrador"
+        $adm  = read($pdo, 'administrador', 'idUsuario = ?', [$usuario['id']]);
+        $tipo = $adm ? 'admin' : 'usuario';
+
+        // MUDOU: agora grava na sessão para TODOS, antes de redirecionar
+        $_SESSION['usuario_id'] = (int) $usuario['id'];
+        $_SESSION['nome']       = $usuario['nome'];
+        $_SESSION['tipo']       = $tipo;
+
+        header('Location: ' . ($tipo === 'admin' ? '/Admin/index.php' : '/index.php'));
         exit;
     }
 
