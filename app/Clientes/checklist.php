@@ -1,46 +1,73 @@
 <?php
 session_start();
 
-$materiais = [
-    "Alicate Universal",
-    "Chave Phillips",
-    "Multímetro",
-    "Alicate Amperímetro",
-    "Fita Isolante",
-    "Óculos de Proteção",
-    "Luvas de Proteção",
+$grupos = [
+    "Ferramentas" => [
+        "Alicate Universal",
+        "Alicate de Corte",
+        "Alicate de Bico",
+        "Alicate Desencapador",
+        "Chave Phillips",
+        "Chave de Fenda",
+        "Chaves Isoladas 1000 V",
+    ],
+    "Medição e teste" => [
+        "Multímetro",
+        "Alicate Amperímetro",
+        "Detector de Tensão",
+        "Megôhmetro",
+        "Lanterna",
+    ],
+    "Isolamento e conexão" => [
+        "Fita Isolante",
+        "Abraçadeiras de Nylon",
+        "Terminais e Conectores",
+        "Espaguete Termorretrátil",
+        "Cabos e Fios de Reserva",
+    ],
+    "Proteção (EPI)" => [
+        "Óculos de Proteção",
+        "Luvas de Proteção",
+        "Luvas Isolantes de Borracha",
+        "Capacete de Segurança",
+        "Calçado de Segurança Isolante",
+        "Protetor Auricular",
+        "Protetor Facial",
+        "Cinto de Segurança",
+    ],
+    "Sinalização e bloqueio" => [
+        "Cones de Sinalização",
+        "Fita Zebrada",
+        "Placas de Aviso",
+        "Cadeado e Etiqueta de Bloqueio",
+        "Kit de Primeiros Socorros",
+    ],
 ];
 
-$total = count($materiais);
-$marcados = [];
-$mensagem = "";
-$classeMensagem = "";
+$total = 0;
+foreach ($grupos as $itens) {
+    $total += count($itens);
+}
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $enviados = $_POST["materiais"] ?? [];
-    foreach ($enviados as $indice) {
+    $marcados = [];
+    foreach ($_POST["materiais"] ?? [] as $indice) {
         if (ctype_digit((string) $indice) && (int) $indice < $total) {
             $marcados[] = (int) $indice;
         }
     }
-    $marcados = array_unique($marcados);
+    $qtd = count(array_unique($marcados));
 
-    if (count($marcados) === $total) {
-        $_SESSION["flash"] = [
-            "texto"  => "Checklist concluída com sucesso!",
-            "classe" => "sucesso",
-        ];
-        header("Location: checklist.php");
-        exit;
-    }
-
-    $mensagem = "Ainda existem materiais que precisam ser conferidos!";
-    $classeMensagem = "erro";
-} elseif (isset($_SESSION["flash"])) {
-    $mensagem = $_SESSION["flash"]["texto"];
-    $classeMensagem = $_SESSION["flash"]["classe"];
-    unset($_SESSION["flash"]);
+    $_SESSION["mensagem"] = "Checklist enviada com sucesso! " . $qtd . " de " . $total . " materiais conferidos.";
+    header("Location: checklist.php");
+    exit;
 }
+
+$mensagem = $_SESSION["mensagem"] ?? "";
+unset($_SESSION["mensagem"]);
+
+$colunas = array_chunk($grupos, (int) ceil(count($grupos) / 2), true);
+$indice = 0;
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -106,16 +133,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     <div class="painel-body">
                         <form method="post" action="checklist.php">
-                            <div class="lista">
-                                <?php foreach ($materiais as $indice => $nome): ?>
-                                    <label class="item">
-                                        <input type="checkbox"
-                                               class="material"
-                                               name="materiais[]"
-                                               value="<?= $indice ?>"
-                                               <?= in_array($indice, $marcados, true) ? "checked" : "" ?>>
-                                        <span><?= htmlspecialchars($nome) ?></span>
-                                    </label>
+                            <div class="grade">
+                                <?php foreach ($colunas as $coluna): ?>
+                                    <div class="coluna">
+                                        <?php foreach ($coluna as $nomeGrupo => $itens): ?>
+                                            <section class="grupo">
+                                                <h2><?= htmlspecialchars($nomeGrupo) ?></h2>
+                                                <div class="caixa">
+                                                    <?php foreach ($itens as $nome): ?>
+                                                        <label class="item">
+                                                            <input type="checkbox" name="materiais[]" value="<?= $indice ?>">
+                                                            <span><?= htmlspecialchars($nome) ?></span>
+                                                        </label>
+                                                        <?php $indice++; ?>
+                                                    <?php endforeach; ?>
+                                                </div>
+                                            </section>
+                                        <?php endforeach; ?>
+                                    </div>
                                 <?php endforeach; ?>
                             </div>
 
@@ -125,7 +160,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         </form>
 
                         <?php if ($mensagem !== ""): ?>
-                            <div class="mensagem-status <?= $classeMensagem ?>" role="status">
+                            <div class="mensagem-status sucesso" role="status">
                                 <?= htmlspecialchars($mensagem) ?>
                             </div>
                         <?php endif; ?>

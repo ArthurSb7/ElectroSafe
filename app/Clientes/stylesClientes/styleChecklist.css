@@ -187,7 +187,7 @@ body {
 main.content {
     flex: 1;
     width: 100%;
-    max-width: 860px;
+    max-width: 900px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -230,79 +230,89 @@ main.content {
     padding: 26px 32px 32px;
 }
 
-.progresso {
-    margin-bottom: 24px;
+.grade {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+    margin-bottom: 28px;
 }
 
-.progresso-topo {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.progresso-topo h3 {
-    font-size: 18px;
-    color: var(--texto);
-    letter-spacing: 0.5px;
-}
-
-.contador {
-    font-size: 16px;
-    color: var(--ambar);
-    font-weight: 700;
-}
-
-.barra-progresso {
-    width: 100%;
-    height: 14px;
-    background-color: var(--roxo-900);
-    border-radius: 999px;
-    border: 1px solid var(--roxo-700);
-    overflow: hidden;
-}
-
-.barra-preenchida {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--roxo-500), var(--ambar));
-    border-radius: 999px;
-    transition: width 0.35s ease;
-}
-
-.lista {
+.coluna {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-bottom: 26px;
+    gap: 24px;
+}
+
+.grupo h2 {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ambar);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.caixa {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 18px;
+    background-color: rgba(11, 7, 25, 0.8);
+    border: 1.5px solid var(--texto-suave);
+    border-radius: 4px;
 }
 
 .item {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 14px 18px;
-    background-color: rgba(11, 7, 25, 0.8);
-    border: 1px solid var(--roxo-700);
-    border-radius: var(--raio);
+    gap: 12px;
     cursor: pointer;
     font-size: 19px;
     color: var(--texto);
-    transition: border-color 0.2s, background-color 0.2s;
+    transition: color 0.2s;
 }
 
 .item:hover {
-    border-color: var(--ambar);
-    background-color: rgba(46, 8, 107, 0.45);
+    color: var(--ambar);
 }
 
 .item input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--ambar);
+    appearance: none;
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-content: center;
+    background-color: transparent;
+    border: 1.5px solid var(--texto-suave);
+    border-radius: 2px;
     cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.item input[type="checkbox"]::after {
+    content: "";
+    width: 11px;
+    height: 6px;
+    border-left: 3px solid var(--ambar);
+    border-bottom: 3px solid var(--ambar);
+    transform: rotate(-45deg) translate(1px, -1px);
+    opacity: 0;
+}
+
+.item input[type="checkbox"]:checked {
+    border-color: var(--ambar);
+}
+
+.item input[type="checkbox"]:checked::after {
+    opacity: 1;
+}
+
+.item input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--ambar);
+    outline-offset: 2px;
 }
 
 .item input[type="checkbox"]:checked + span {
@@ -349,13 +359,6 @@ main.content {
     border: 1px solid var(--ok);
 }
 
-.mensagem-status.erro {
-    display: block;
-    background: rgba(255, 107, 107, 0.18);
-    color: var(--perigo);
-    border: 1px solid var(--perigo);
-}
-
 .rodape {
     margin-top: auto;
     padding: 20px 40px 32px;
@@ -390,5 +393,11 @@ main.content {
     .painel-header,
     .painel-body {
         padding: 20px;
+    }
+}
+
+@media (max-width: 700px) {
+    .grade {
+        grid-template-columns: 1fr;
     }
 }
