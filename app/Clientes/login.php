@@ -49,7 +49,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['tipo']       = $tipo;
 
         // admin -> /Admin/index.php | usuário comum -> /index.php (área de clientes)
-        header('Location: ' . ($tipo === 'admin' ? '/Admin/index.php' : '/index.php'));
+        header('Location: ' . ($tipo === 'admin' ? '/Admin/index.php' : '/Clientes/index.php'));
         exit;
     }
 
