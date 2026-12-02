@@ -2,10 +2,16 @@
 declare(strict_types=1);
 
 try {
-    require_once __DIR__ . '../Clientes/init.php';
+    require_once __DIR__ . '/../Clientes/init.php';
 } catch (Throwable $e) {
     error_log($e->getMessage());
     $pdo = null;
+}
+
+// Só administradores podem ver e alterar os pedidos
+if (($_SESSION['tipo'] ?? '') !== 'admin') {
+    header('Location: /Clientes/login.php');
+    exit;
 }
 
 if ($pdo instanceof PDO && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -233,14 +239,15 @@ $colunas = [
                 </div>
 
                 <div class="modal-rodape">
-    <form method="POST" style="display:inline">
-        <input type="hidden" name="acao" value="status">
-        <input type="hidden" name="id" value="<?= $id_detalhe ?>">
-        <button type="submit" name="novo_status" value="AGUARDANDO" class="btn-voltar">Em Aberto</button>
-        <button type="submit" name="novo_status" value="ANDAMENTO"  class="btn-voltar">Em Andamento</button>
-        <button type="submit" name="novo_status" value="FINALIZADO" class="btn-voltar">Finalizar</button>
-    </form>
-</div>
+                    <form method="POST" style="display:contents">
+                        <input type="hidden" name="acao" value="status">
+                        <input type="hidden" name="id" value="<?= $id_detalhe ?>">
+                        <button type="submit" name="novo_status" value="AGUARDANDO" class="btn-voltar" <?= $item['status'] === 'aberto' ? 'disabled style="opacity:.5;cursor:default"' : '' ?>>Em Aberto</button>
+                        <button type="submit" name="novo_status" value="ANDAMENTO" class="btn-voltar" <?= $item['status'] === 'andamento' ? 'disabled style="opacity:.5;cursor:default"' : '' ?>>Em Andamento</button>
+                        <button type="submit" name="novo_status" value="FINALIZADO" class="btn-voltar" <?= $item['status'] === 'entregue' ? 'disabled style="opacity:.5;cursor:default"' : '' ?>>Finalizar</button>
+                    </form>
+                    <a href="acompanhamento.php" class="btn-voltar" style="height:38px;line-height:38px;padding:0 16px;box-sizing:border-box;background:#444;color:#fff">Fechar</a>
+                </div>
             </div>
         </div>
     <?php endif; ?>
