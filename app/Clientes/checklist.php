@@ -113,7 +113,7 @@ $indice = 0;
                 <a href="acompanhamento.php" class="nav-item"><i></i><span>Acompanhamento</span></a>
                 <a href="indicacao.php" class="nav-item"><i></i><span>Indicações</span></a>
             </nav>
-             <a href="../login.php" class="nav-sair">Sair</a>
+            <a href="../Clientes/login.php" class="nav-sair">Sair</a>
         </aside>
 
         <div class="area-direita">
