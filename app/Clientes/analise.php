@@ -11,8 +11,48 @@ try {
     $databaseStatus = 'Indisponível';
 }
 
-$mensagem = "";
+$mensagem    = "";
 $estadoBotao = "";
+
+/**  
+ * Lê os valores aceitos pelo ENUM 'servicos' direto do banco
+ * e acha o que corresponde à opção escolhida (com ou sem acento).
+ */
+function valorServico(PDO $pdo, string $chave): ?string
+{
+    $base = [
+        'conserto'    => 'CONSERTO',
+        'montagem'    => 'MONTAGEM',
+        'avalicacao'  => 'AVALIACAO',
+        'manutencao'  => 'MANUTENCAO',
+        'modificacao' => 'MODIFICACAO',
+    ];
+
+    if (!isset($base[$chave])) {
+        return null;
+    }
+
+    $semAcento = static fn (string $t): string =>
+        strtoupper(strtr($t, [
+            'Ã' => 'A', 'Á' => 'A', 'Â' => 'A', 'À' => 'A',
+            'É' => 'E', 'Ê' => 'E', 'Í' => 'I',
+            'Ó' => 'O', 'Õ' => 'O', 'Ô' => 'O', 'Ú' => 'U', 'Ç' => 'C',
+            'ã' => 'A', 'á' => 'A', 'â' => 'A', 'à' => 'A',
+            'é' => 'E', 'ê' => 'E', 'í' => 'I',
+            'ó' => 'O', 'õ' => 'O', 'ô' => 'O', 'ú' => 'U', 'ç' => 'C',
+        ]));
+
+    $coluna = $pdo->query("SHOW COLUMNS FROM analise_tecnica LIKE 'servicos'")->fetch();
+    preg_match_all("/'([^']+)'/u", (string)($coluna['Type'] ?? ''), $m);
+
+    foreach ($m[1] as $opcao) {
+        if ($semAcento($opcao) === $base[$chave]) {
+            return $opcao;   // devolve exatamente como está gravado no banco
+        }
+    }
+
+    return null;
+}
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
@@ -20,14 +60,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $fumo_agua        = $_POST['fumo_agua'] ?? null;
     $servico          = trim((string)($_POST['servicos'] ?? ''));
     $problema         = trim((string)($_POST['problema'] ?? ''));
-
-$servicosEnum = [
-    'conserto'     => 'CONSERTO',
-    'montagem'     => 'MONTAGEM',
-    'avalicacao'   => 'AVALIAÇÃO',
-    'manutencao'   => 'MANUTENÇÃO',
-    'modificacao'  => 'MODIFICAÇÃO',
-];
 
     if ($acesso_disjuntor === "nao" || $fumo_agua === "sim") {
         $mensagem = "
@@ -43,35 +75,43 @@ $servicosEnum = [
 
         $estadoBotao = "disabled";
     }
+    elseif ($acesso_disjuntor === "sim" && $fumo_agua === "nao") {
 
-elseif ($acesso_disjuntor === "sim" && $fumo_agua === "nao") {
-    if (!isset($servicosEnum[$servico]) || $problema === '') {
-        $mensagem = "<p>Preencha o serviço e descreva o problema.</p>";
-    } else {
-        try {
-            create($pdo, 'analise_tecnica', [
-                'servicos'        => $servicosEnum[$servico],
-                'relatoProblema'  => $problema,
-            ]);
+        if ($databaseStatus !== 'Conectado') {
+            $mensagem = "<p>Banco de dados indisponível. Tente novamente mais tarde.</p>";
+        } elseif ($problema === '') {
+            $mensagem = "<p>Preencha o serviço e descreva o problema.</p>";
+        } else {
+            try {
+                $valorServico = valorServico($pdo, $servico);
 
-            $mensagem = "
-            <div id='fundo'>
-                <div id='sucesso'>
-                    <h2>ENVIADO COM SUCESSO!</h2>
-                    <p>SEU FORMULÁRIO FOI MANDADO PARA A GENTE, AGUARDE POR ALGUNS INSTANTES.</p>
-                    <br>
-                    <p>CASO VOCÊ QUEIRA ESCOLHER SEUS PRODUTOS CLIQUE ABAIXO</p>
-                    <br>
-                    <a href='analise.php' id='btn-sucesso'>Ok</a>
-                    <a href='checklist.php' id='btn-sucesso'>Produtos</a>
-                </div>
-            </div>";
-        } catch (PDOException $e) {
-            error_log($e->getMessage());
-            $mensagem = "<p>Não foi possível salvar. Tente novamente.</p>";
+                if ($valorServico === null) {
+                    $mensagem = "<p>Serviço inválido.</p>";
+                } else {
+                    create($pdo, 'analise_tecnica', [
+                        'servicos'       => $valorServico,
+                        'relatoProblema' => $problema,
+                    ]);
+
+                    $mensagem = "
+                    <div id='fundo'>
+                        <div id='sucesso'>
+                            <h2>ENVIADO COM SUCESSO!</h2>
+                            <p>SEU FORMULÁRIO FOI MANDADO PARA A GENTE, AGUARDE POR ALGUNS INSTANTES.</p>
+                            <br>
+                            <p>CASO VOCÊ QUEIRA ESCOLHER SEUS PRODUTOS CLIQUE ABAIXO</p>
+                            <br>
+                            <a href='analise.php' id='btn-sucesso'>Ok</a>
+                            <a href='checklist.php' id='btn-sucesso'>Produtos</a>
+                        </div>
+                    </div>";
+                }
+            } catch (PDOException $e) {
+                error_log($e->getMessage());
+                $mensagem = "<p>Não foi possível salvar. Tente novamente.</p>";
+            }
         }
     }
-}
 }
 ?>
 
