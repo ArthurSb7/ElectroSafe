@@ -7,6 +7,12 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+// Só entra quem está logado
+if (empty($_SESSION['usuario_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
 // Gera token CSRF esperado pelo processaRegistro.php
 if (empty($_SESSION['csrf_registro'])) {
     $_SESSION['csrf_registro'] = bin2hex(random_bytes(32));
@@ -61,6 +67,10 @@ function valorCampo(array $dados, string $chave, string $padrao = ''): string
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ElectroSafe - Registro de Não Conformidades</title>
+
+    <?php if ($sucessoId > 0 && $erroUrl === ''): ?>
+        <meta http-equiv="refresh" content="1;url=gerarPDF.php?id=<?= $sucessoId ?>">
+    <?php endif; ?>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,7 +134,10 @@ function valorCampo(array $dados, string $chave, string $padrao = ''): string
 
                 <?php if ($sucessoId > 0): ?>
                     <div class="mensagem mensagem--sucesso" role="status">
-                        <p><strong>Sucesso!</strong> Não conformidade registrada sob o protocolo <strong>#<?= $sucessoId ?></strong>.</p>
+                        <p>
+                            <strong>Sucesso!</strong> Não conformidade registrada sob o protocolo <strong>#<?= $sucessoId ?></strong>.
+                            <a href="gerarPDF.php?id=<?= $sucessoId ?>">Baixar PDF</a>
+                        </p>
                     </div>
                 <?php endif; ?>
 
