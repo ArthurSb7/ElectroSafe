@@ -2,6 +2,7 @@
     require_once __DIR__ . "/init.php";
 
     $mensagem = '';
+    $mensagem_erro = '';
 
     if ($_SERVER["REQUEST_METHOD"] == "POST"){
         
