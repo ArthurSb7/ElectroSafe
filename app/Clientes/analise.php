@@ -165,8 +165,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     <i></i>
                     <span>Indicação</span>
                 </a>
-            </nav>
-            <a href="../Clientes/login.php" class="nav-sair">Sair</a>
+            </nav> 
+            <a href="../sair.php" class="nav-sair">Sair</a>
         </aside>
 
 

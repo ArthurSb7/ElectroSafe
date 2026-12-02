@@ -108,6 +108,7 @@ function valorCampo(array $dados, string $chave, string $padrao = ''): string
                 <a href="acompanhamento.php" class="nav-item"><i></i><span>Acompanhamento</span></a>
                 <a href="indicacao.php" class="nav-item"><i></i><span>Indicação</span></a>
             </nav>
+             <a href="../sair.php" class="nav-sair">Sair</a>
         </aside>
 
         <!-- ÁREA DIREITA -->

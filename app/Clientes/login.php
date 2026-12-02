@@ -4,7 +4,7 @@ require_once __DIR__ . "/init.php";
 
 // Já logado: vai direto para a área certa
 if (isset($_SESSION['usuario_id'], $_SESSION['tipo'])) {
-    header('Location: ' . ($_SESSION['tipo'] === 'admin' ? '/Admin/index.php' : '/index.php'));
+    header('Location: ' . ($_SESSION['tipo'] === 'admin' ? '/Admin/index.php' : '/Clientes/index.php'));
     exit;
 }
 
