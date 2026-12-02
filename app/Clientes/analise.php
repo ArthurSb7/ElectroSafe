@@ -127,7 +127,7 @@ elseif ($acesso_disjuntor === "sim" && $fumo_agua === "nao") {
                     <span>Indicação</span>
                 </a>
             </nav>
-             <a href="../Clientes/login.php" class="nav-sair">Sair</a>
+            <a href="../Clientes/login.php" class="nav-sair">Sair</a>
         </aside>
 
 

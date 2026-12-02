@@ -107,7 +107,7 @@ $exibir_formulario        = $departamento_selecionado !== '';
                 <a href="acompanhamento.php" class="nav-item"><i></i><span>Acompanhamento</span></a>
                 <a href="indicacao.php" class="nav-item"><i></i><span>Indicação</span></a>
             </nav>
-             <a href="../Clientes/login.php" class="nav-sair">Sair</a>
+            <a href="../Clientes/login.php" class="nav-sair">Sair</a>
         </aside>
 
         <main class="content">

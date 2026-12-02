@@ -152,7 +152,7 @@ $colunas = [
                     <span>Indicação</span>
                 </a>
             </nav>
-             <a href="../Clientes/login.php" class="nav-sair">Sair</a>
+            <a href="../Clientes/login.php" class="nav-sair">Sair</a>
         </aside>
 
         <main class="espaço">

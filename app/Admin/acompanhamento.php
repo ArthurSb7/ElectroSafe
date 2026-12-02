@@ -199,13 +199,18 @@ $colunas = [
                         if ($p['status'] === 'entregue'):
                             $temEntregues = true;
                     ?>
-                        <div class="item-historico">
+                         <div class="item-historico">
                             <div>
                                 <strong><?= htmlspecialchars($p['id']) ?> - <?= htmlspecialchars($p['local']) ?></strong>
                                 <p>Cliente: <?= htmlspecialchars($p['cliente']) ?></p>
                                 <small>Registrado <?= htmlspecialchars(lcfirst($p['tempo'])) ?></small>
                             </div>
                             <a href="acompanhamento.php?view=detalhes&id=<?= $id ?>" class="detalhes">Ver Detalhes</a>
+                            <form method="POST" onsubmit="return confirm('Excluir este pedido? Ele também sumirá da tela do cliente.');">
+                                <input type="hidden" name="acao" value="apagar">
+                                <input type="hidden" name="id" value="<?= $id ?>">
+                                <button type="submit" class="detalhes btn-excluir">Excluir</button>
+                            </form>
                         </div>
                     <?php
                         endif;
@@ -251,6 +256,11 @@ $colunas = [
                         <button type="submit" name="novo_status" value="FINALIZADO" class="btn-voltar" <?= $item['status'] === 'entregue' ? 'disabled style="opacity:.5;cursor:default"' : '' ?>>Finalizar</button>
                     </form>
                     <a href="acompanhamento.php" class="btn-voltar" style="height:38px;line-height:38px;padding:0 16px;box-sizing:border-box;background:#444;color:#fff">Fechar</a>
+                     <form method="POST" style="display:inline" onsubmit="return confirm('Apagar este pedido? Ele também sumirá da tela do cliente.');">
+        <input type="hidden" name="acao" value="apagar">
+        <input type="hidden" name="id" value="<?= $id_detalhe ?>">
+        <button type="submit" class="btn-voltar btn-apagar">Apagar pedido</button>
+    </form>
                 </div>
             </div>
         </div>
