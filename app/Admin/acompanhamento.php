@@ -6,7 +6,7 @@ try {
 } catch (Throwable $e) {
     error_log($e->getMessage());
     $pdo = null;
-}
+}   
 
 // Só administradores podem ver e alterar os pedidos
 if (($_SESSION['tipo'] ?? '') !== 'admin') {
@@ -170,6 +170,7 @@ $colunas = [
                     <span>Informações dos Eletricistas</span>
                 </a>
             </nav>
+            <a href="../Clientes/login.php" class="nav-sair">Sair</a>
         </aside>
 
         <main class="espaço">
