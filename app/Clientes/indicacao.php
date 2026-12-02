@@ -80,6 +80,7 @@ if ($databaseStatus === 'Conectado') {
                     <span>Indicação</span>
                 </a>
             </nav>
+             <a href="../login.php" class="nav-sair">Sair</a>
         </aside>
 
     

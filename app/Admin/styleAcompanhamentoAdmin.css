@@ -378,3 +378,13 @@ img {
     padding: 0 16px;
     box-sizing: border-box;
 }
+.btn-apagar {
+    background-color: #c62828;
+    border-color: #c62828;
+    color: #fff;
+}
+
+.btn-apagar:hover {
+    background-color: #8e0000;
+    border-color: #8e0000;
+}

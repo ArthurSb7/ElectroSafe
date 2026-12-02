@@ -24,6 +24,10 @@ if ($pdo instanceof PDO && $_SERVER['REQUEST_METHOD'] === 'POST') {
             && in_array($novo, ['AGUARDANDO', 'ANDAMENTO', 'FINALIZADO', 'CANCELADO'], true)) {
             update($pdo, 'pedidos', ['statusPedido' => $novo], 'id = ?', [$idPost]);
         }
+
+         if ($acao === 'apagar' && $idPost) {
+            delete($pdo, 'pedidos', 'id = ?', [$idPost]);
+        }
     } catch (Throwable $e) {
         error_log($e->getMessage());
     }

@@ -206,4 +206,23 @@ h2 {
     font-size: 25px;
 }
 
+.barra-menu .nav-sair {
+    margin-top: auto;              /* empurra o botão para o fim do menu */
+    display: block;
+    text-align: center;
+    padding: 10px;
+    margin-bottom: 8px;
+    border: 2px solid #ff2903;
+    border-radius: 6px;
+    color: #fa0909;
+    text-decoration: none;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    transition: background 0.2s, color 0.2s;
+}
 
+.barra-menu .nav-sair:hover {
+    background-color: #ff0b03;
+    color: #190538;
+}
