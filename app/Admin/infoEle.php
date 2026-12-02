@@ -76,6 +76,7 @@ if ($databaseStatus === 'Conectado') {
                     <span>Informações dos Eletricistas</span>
                 </a>
             </nav>
+            <a href="../Clientes/login.php" class="nav-sair">Sair</a>
         </aside>
     <main>
     <header>
