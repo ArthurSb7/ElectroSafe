@@ -1,40 +1,42 @@
-
 <?php
+
+declare(strict_types=1);
+
 require_once __DIR__ . '/init.php';
-require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/relatorioPDF.php';
-require_once __DIR__ . '/../../vendor/autoload.php';
 
-use Dompdf\Dompdf;
-use Dompdf\Options;
-
-$idUsuario = $_SESSION['idUsuario'] ?? null;
-$idRegistro = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-
-if (!$idUsuario || !$idRegistro) {
-    exit('Registro inválido ou usuário não autenticado.');
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
 }
 
-$registro = buscarRegistro($pdo, (int)$idRegistro, (int)$idUsuario);
+$idUsuario  = (int) ($_SESSION['usuario_id'] ?? 0);
+$idRegistro = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+if ($idUsuario <= 0) {
+    header('Location: login.php');
+    exit;
+}
+
+if (!$idRegistro) {
+    http_response_code(400);
+    exit('Registro inválido.');
+}
+
+$registro = buscarRegistro($pdo, $idRegistro, $idUsuario);
 
 if (!$registro) {
+    http_response_code(404);
     exit('Registro não encontrado.');
 }
 
-$options = new Options();
-$options->set('isRemoteEnabled', false);
-$options->set('isHtml5ParserEnabled', true);
-$options->set('defaultFont', 'DejaVu Sans');
-
-$pdf = new Dompdf($options);
-$pdf->loadHtml(montarRelatorio($registro), 'UTF-8');
-$pdf->setPaper('A4', 'portrait');
-$pdf->render();
+$conteudo = gerarPdfBinario($registro);
+$nome = 'Relatorio_ElectroSafe_' . $idRegistro . '.pdf';
 
 if (ob_get_length()) {
     ob_end_clean();
 }
 
-$pdf->stream('Relatorio_ElectroSafe_' . $idRegistro . '.pdf', [
-    'Attachment' => true
-]);
+header('Content-Type: application/pdf');
+header('Content-Disposition: attachment; filename="' . $nome . '"');
+header('Content-Length: ' . strlen($conteudo));
+echo $conteudo;
