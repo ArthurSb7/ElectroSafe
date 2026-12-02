@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 $databaseStatus = 'Conectado';
 $pdo = null;
+$erroConexao = '';      // NOVA
+$erroRelatos = '';      // NOVA
 
 try {
     require_once __DIR__ . '/../banco/database.php';
@@ -20,9 +22,12 @@ try {
    --------------------------------------------------------- */
 $relatos      = [];
 $totalRelatos = 0;
+$bancoAtual   = '';   // NOVA
 
 if ($databaseStatus === 'Conectado') {
     try {
+        $bancoAtual = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();   // NOVA
+
         $relatos = $pdo -> query(
             "SELECT id, relatoProblema
              FROM analise_tecnica
@@ -30,9 +35,10 @@ if ($databaseStatus === 'Conectado') {
              ORDER BY id DESC"
         )->fetchAll();
         $totalRelatos = count($relatos);
-    } catch (PDOException $e) {
-        error_log($e->getMessage());
-    }
+    } catch (Throwable $e) {
+    error_log($e->getMessage());
+    $erroRelatos = $e->getMessage();   // NOVA
+}
 }
 
 $exibirRelatos = ($_GET['abrir'] ?? '') === 'relatos';

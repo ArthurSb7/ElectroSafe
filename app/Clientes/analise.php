@@ -106,10 +106,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         </div>
                     </div>";
                 }
-            } catch (PDOException $e) {
-                error_log($e->getMessage());
-                $mensagem = "<p>Não foi possível salvar. Tente novamente.</p>";
-            }
+            } catch (Throwable $e) {
+    $mensagem = "<p>ERRO: " . htmlspecialchars($e->getMessage()) . "</p>";
+}
         }
     }
 }
