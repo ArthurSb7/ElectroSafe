@@ -22,14 +22,21 @@ if (!$idRegistro) {
     exit('Registro inválido.');
 }
 
-$registro = buscarRegistro($pdo, $idRegistro, $idUsuario);
+try {
+    $registro = buscarRegistro($pdo, $idRegistro, $idUsuario);
 
-if (!$registro) {
-    http_response_code(404);
-    exit('Registro não encontrado.');
+    if (!$registro) {
+        http_response_code(404);
+        exit('Registro não encontrado.');
+    }
+
+    $conteudo = gerarPdfBinario($registro);
+} catch (Throwable $e) {
+    error_log('Erro ao gerar PDF: ' . $e->getMessage());
+    http_response_code(500);
+    exit('Não foi possível gerar o PDF.');
 }
 
-$conteudo = gerarPdfBinario($registro);
 $nome = 'Relatorio_ElectroSafe_' . $idRegistro . '.pdf';
 
 if (ob_get_length()) {
