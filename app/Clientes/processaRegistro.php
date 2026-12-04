@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/init.php';
-require_once __DIR__ . '/relatorioPDF.php';
 
 if (!isset($pdo) || !($pdo instanceof PDO)) {
     throw new RuntimeException('A conexão PDO não foi encontrada em init.php.');
@@ -188,22 +187,7 @@ try {
     voltarFormulario($dados, ['Não foi possível salvar o registro no banco. Tente novamente.']);
 }
 
-// Gera o PDF e guarda em pdfs/registro_ID.pdf
-try {
-    $registro = buscarRegistro($pdo, $id, $idUsuario);
-
-    $pasta = __DIR__ . '/pdfs';
-    if (!is_dir($pasta)) {
-        mkdir($pasta, 0755, true);
-    }
-
-    file_put_contents($pasta . '/registro_' . $id . '.pdf', gerarPdfBinario($registro));
-} catch (Throwable $e) {
-    error_log('Erro ao gerar PDF: ' . $e->getMessage());
-    header('Location: registro.php?sucesso=' . $id . '&erro=' . rawurlencode('Registro salvo, mas não foi possível gerar o PDF.'));
-    exit;
-}
-
+// Registro salvo: volta para a página, que baixa o PDF sozinha (gerarPDF.php)
 unset($_SESSION['registro_form'], $_SESSION['registro_erros']);
 header('Location: registro.php?sucesso=' . $id);
 exit;
